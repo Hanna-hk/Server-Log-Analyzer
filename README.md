@@ -112,4 +112,4 @@ The JSON report (`stats/statistics.json`) includes:
 ---
 
 ## Author
-Hanna Krechyk - s32740
+Hanna Krechyk

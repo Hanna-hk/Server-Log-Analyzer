@@ -19,6 +19,8 @@ import os
 import pickle
 import threading
 import json
+import glob
+import hashlib
 
 
 class LogAnalyzerGUI:
@@ -213,12 +215,14 @@ class LogAnalyzerGUI:
         """
         if self.is_processing:
             return
-        if not os.path.exists("src/stats/statistics.json"):
+        stats_files = glob.glob("src/stats/*.json")
+        if not stats_files:
             messagebox.showwarning("Not found", "No stats file to delete.")
             return
         confirm = messagebox.askyesno("Confirm", "Are you sure you want to delete the stats?")
         if confirm:
-            os.remove("src/stats/statistics.json")
+            for f in stats_files:
+                os.remove(f)
             self.last_calculated_stats = None
             messagebox.showinfo("Deleted", "Stats have been deleted.")
             logger.info("Stats file has been deleted")
@@ -227,7 +231,11 @@ class LogAnalyzerGUI:
         Parse log files, compute statistics, and cache results to disk.
         """
         try:
-            transformed_data_file = "data/transformed/transformed_data.pkl"
+            key = hashlib.sha1(
+                f"{os.path.abspath(path)}|{os.path.getsize(path)}|{os.path.getmtime(path)}".encode()
+            ).hexdigest()[:12]
+            transformed_data_file = f"data/transformed/{key}.pkl"
+            self.filename_of_stats = f"src/stats/{key}.json"
             if os.path.exists(transformed_data_file) and os.path.getsize(transformed_data_file) > 0:
                 logger.info("Loading data from cache...")
                 entries = self.load_pickle_generator(transformed_data_file)
